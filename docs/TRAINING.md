@@ -32,7 +32,7 @@ Speed on the 4090 (LoRA, K = 2): about 1.2 s per step of 8 captions, so about 4 
 
 1. `git clone https://github.com/Geeky-Muhtasim/script-gap` and work inside that folder (the project folder).
 2. Get the dataset package from the public Hugging Face repository (no login needed):
-   `hf download <owner>/script-gap-captions-100k --repo-type dataset --local-dir .`
+   `hf download geeky-m15/script-gap-captions-100k --repo-type dataset --local-dir .`
    and unzip `script_gap_captions_100k.zip` into the same folder. It adds
    `data/captions/final/` (train 100,000 / val 1,939 / test 3,842 captions with their romanized forms
    and word alignments) and `data/captions/images/` (the images, already at the 448 px training size).

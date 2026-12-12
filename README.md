@@ -20,12 +20,17 @@ script and in romanized forms.
 | `docs/TRAINING.md` | Setup, GPU memory table, commands, what to send back |
 | `docs/CAPTION_SOURCES.md` | Where each caption source comes from |
 
+## Dataset
+
+The paired caption dataset (100,000 training captions, 1,939 validation and 3,842 test captions, 44,982
+images at 448 px) is on Hugging Face: https://huggingface.co/datasets/geeky-m15/script-gap-captions-100k
+
 ## Quick start (training)
 
 ```bash
 git clone https://github.com/Geeky-Muhtasim/script-gap && cd script-gap
 pip install -r requirements.txt
-hf download <owner>/script-gap-captions-100k --repo-type dataset --local-dir . && unzip script_gap_captions_100k.zip
+hf download geeky-m15/script-gap-captions-100k --repo-type dataset --local-dir . && unzip script_gap_captions_100k.zip
 MODEL_PATH=/path/to/Qwen3-VL-8B-Instruct BS=4 ACCUM=2 bash run_main_full.sh
 ```
 

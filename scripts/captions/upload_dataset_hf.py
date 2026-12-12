@@ -4,10 +4,10 @@ Run on your PC after make_portable_dataset.py has written data/captions/script_g
 Sign in once in your own terminal (never paste the token into a chat or a file you share):
     .venv\\Scripts\\hf auth login          (a token with write access, from huggingface.co/settings/tokens)
 Then:
-    .venv\\Scripts\\python scripts\\captions\\upload_dataset_hf.py --repo YOUR_NAME_OR_ORG/script-gap-captions-100k
+    .venv\\Scripts\\python scripts\\captions\\upload_dataset_hf.py --repo geeky-m15/script-gap-captions-100k
 
 The repository is public: anyone can download it, no login needed:
-    hf download YOUR_NAME_OR_ORG/script-gap-captions-100k --repo-type dataset --local-dir .
+    hf download geeky-m15/script-gap-captions-100k --repo-type dataset --local-dir .
     unzip script_gap_captions_100k.zip          (into the project folder)
 """
 import argparse
