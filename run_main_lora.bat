@@ -7,7 +7,9 @@ rem unfinished run resumes from its last checkpoint. Most important runs first; 
 cd /d "%~dp0"
 set PYTHONIOENCODING=utf-8
 if not exist runs\logs mkdir runs\logs
-set T=.venv\Scripts\python scripts\train\adapter_train.py --model qwen3vl_8b --tune lora --n 0 --bs 4 --accum 2
+rem Images come from the packed 448-px copy (make_portable_dataset.py): the same data as on Hugging Face,
+rem far faster to read than the full-size originals.
+set T=.venv\Scripts\python scripts\train\adapter_train.py --model qwen3vl_8b --tune lora --n 0 --bs 4 --accum 2 --data-root data\captions\portable --workers 4
 set M=runs\main_lora_q3vl8b
 set F=runs\logs\main_lora_failures.txt
 

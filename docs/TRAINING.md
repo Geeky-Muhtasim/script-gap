@@ -54,7 +54,7 @@ Step 2 variants (alignment `sent`, `word`, or `none` for alpha = 0):
         --bn-run runs/full_K2_bn --n 0 --bs 2 --accum 4 --out runs/full_K2_rom_sent
 
 K ablation: change `--layers` (`0-1`, `0-3`, `0-8`, `0-13`); late-layer control: `--layers 24-25`.
-`--n 0` uses all 100K training captions; `--n 25000` uses the same fixed 25K subset in every run (same seed).
+`--data-root DIR` reads `DIR/data/captions/final` and its images (default: the project folder). `--n 0` uses all 100K training captions; `--n 25000` uses the same fixed 25K subset in every run (same seed).
 
 Downstream check (the 5,497-item RQ1 benchmark set; run on the main PC, not part of the full-training package):
 

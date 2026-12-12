@@ -58,15 +58,15 @@ def parse_layers(s):
 class Captions(torch.utils.data.Dataset):
     """Each item: image, and the (instruction, caption, word alignment) pairs the stage needs."""
 
-    def __init__(self, rows, max_side):
-        self.rows, self.max_side = rows, max_side
+    def __init__(self, rows, max_side, root=None):
+        self.rows, self.max_side, self.root = rows, max_side, root or ROOT
 
     def __len__(self):
         return len(self.rows)
 
     def __getitem__(self, i):
         r = self.rows[i]
-        img = Image.open(ROOT / r["image_path"]).convert("RGB")
+        img = Image.open(self.root / r["image_path"]).convert("RGB")
         s = self.max_side / max(img.size)
         if s < 1:
             img = img.resize((max(32, round(img.width * s)), max(32, round(img.height * s))), Image.BICUBIC)
@@ -250,7 +250,7 @@ def evaluate(a, model, proc, dev, dtype, rows, ref_ctx, n_layers, autocast):
     sums = {f: [0.0, 0] for f in forms}
     cos_sum = {f: [0.0] * (n_layers + 1) for f in forms if f != "NAT"}
     cos_n = {f: 0 for f in cos_sum}
-    ds = Captions(rows, a.max_side)
+    ds = Captions(rows, a.max_side, a.droot)
     for k in range(len(ds)):
         img, r = ds[k]
         views = {"NAT": (INSTR["bn"], r["caption_bn"])}
@@ -352,6 +352,9 @@ def main():
     ap.add_argument("--max-side", type=int, default=448, help="longest image side in pixels")
     ap.add_argument("--eval-n", type=int, default=100)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--data-root", default=None,
+                    help="folder holding data/captions/final and the images its paths point to (default: the "
+                         "project folder). E.g. data/captions/portable: the packed 448-px copy, much faster to read")
     ap.add_argument("--seed", type=int, default=2027)
     ap.add_argument("--save-every", type=int, default=500,
                     help="optimizer steps between checkpoints; re-running the same command resumes (0 = off)")
@@ -426,8 +429,11 @@ def main():
     model.enable_input_require_grads()
     autocast = (lambda: torch.autocast("cuda", dtype=torch.bfloat16)) if (dev != "cpu" and a.tune == "full") else _null
 
-    train = [json.loads(l) for l in open(DATA / "train_rom.jsonl", encoding="utf-8")]
-    val = [json.loads(l) for l in open(DATA / "val_rom.jsonl", encoding="utf-8")]
+    droot = ROOT if not a.data_root else (Path(a.data_root) if Path(a.data_root).is_absolute() else ROOT / a.data_root)
+    data_dir = droot / "data" / "captions" / "final"
+    a.droot = droot
+    train = [json.loads(l) for l in open(data_dir / "train_rom.jsonl", encoding="utf-8")]
+    val = [json.loads(l) for l in open(data_dir / "val_rom.jsonl", encoding="utf-8")]
     rng = random.Random(a.seed)
     rng.shuffle(train)
     if a.n:
@@ -486,7 +492,7 @@ def main():
         micro = step * a.accum
         torch.set_rng_state(ck["rng"])
         print(f"resumed from step {step}/{steps}", flush=True)
-    dl = torch.utils.data.DataLoader(Captions(train, a.max_side), batch_size=a.bs,
+    dl = torch.utils.data.DataLoader(Captions(train, a.max_side, droot), batch_size=a.bs,
                                      sampler=order[micro * a.bs:], num_workers=a.workers,
                                      collate_fn=Collate(proc, a.stage), persistent_workers=a.workers > 0)
 
