@@ -23,22 +23,22 @@ mkdir -p runs/logs
 FAIL=runs/logs/main_full_failures.txt
 
 if [ ! -f "$M"_bn/summary.json ]; then
-  echo "[1/5] Step 1: Bangla model (layers 0-1 + projection)"
+  echo "[1/4] Step 1: Bangla model (layers 0-1 + projection)"
   $T --stage bn --layers 0-1 --out "$M"_bn > runs/logs/main_full_bn.log 2>&1 || { echo "Step 1 failed" >> $FAIL; exit 1; }
 fi
 
-run () {  # $1 name, rest: extra args
-  local name=$1; shift
+run () {  # $1 part label, $2 name, rest: extra args
+  local part=$1; local name=$2; shift 2
   if [ -f "$M"_"$name"/summary.json ]; then echo "$name already done"; return; fi
-  echo "Step 2: $name"
+  echo "[$part] Step 2: $name"
   $T --stage rom "$@" --bn-run "$M"_bn --out "$M"_"$name" > runs/logs/main_full_"$name".log 2>&1 || echo "$name failed" >> $FAIL
 }
-run K2_sent --layers 0-1 --align sent --alpha 1
-run K2_none --layers 0-1 --align none
-run K2_word --layers 0-1 --align word --alpha 1
+run 2/4 K2_sent --layers 0-1 --align sent --alpha 1
+run 3/4 K2_none --layers 0-1 --align none
+run 4/4 K2_word --layers 0-1 --align word --alpha 1
 
 # Optional, if the GPU has 80 GB: full training at deeper K (does not fit on 24-48 GB)
-# run K4_sent --layers 0-3 --align sent --alpha 1
+# run 5/5 K4_sent --layers 0-3 --align sent --alpha 1
 
 # Optional downstream check here (needs data/processed, data/romanized, data/raw); otherwise it is run
 # on the main PC after the run folders are sent back.
