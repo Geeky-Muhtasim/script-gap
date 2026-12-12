@@ -1,0 +1,4 @@
+{
+  "_note": "Only the entry used by the training script. Set path to the local copy of the model, or pass --model-path / MODEL_PATH.",
+  "qwen3vl_8b": {"repo": "Qwen/Qwen3-VL-8B-Instruct", "path": "/path/to/Qwen3-VL-8B-Instruct", "family": "qwen3vl"}
+}

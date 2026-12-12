@@ -1,0 +1,12 @@
+torch>=2.6
+torchvision>=0.21
+transformers==5.24.1
+peft==0.22.0
+accelerate>=1.16
+bitsandbytes>=0.45
+pillow
+# only for rebuilding the caption dataset (scripts/captions, scripts/romanize)
+aksharamukha
+pandas
+openpyxl
+huggingface_hub

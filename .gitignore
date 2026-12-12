@@ -1,0 +1,12 @@
+# data, models and outputs stay out of the repository
+data/
+runs/
+results/
+models/
+*.zip
+*.pt
+*.safetensors
+.venv/
+__pycache__/
+*.pyc
+.cache/
